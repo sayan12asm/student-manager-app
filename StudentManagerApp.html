@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logic</title>
+    <style>
+        body{
+  font-family: Arial;
+  background-color: #f5f5f5;
+  padding: 20px;
+}
+
+input, button{
+  padding: 8px;
+  margin: 5px;
+  border-radius: 18px;
+  
+}
+input{
+    width: 70%;
+}
+
+button{
+  background-color: blue;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 18px;
+  /* margin-left: 90px; */
+  width: 100%;
+}
+.container{
+  background: rgba(230, 217, 217, 0.856);
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+}
+    </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Student Manager App</h2>
+  <!-- sab inputs + buttons -->
+   Name <input type="text" placeholder="Enter Name" id="name"><br><br>
+   Age   <input type="text" placeholder="Enter Age" id="age"><br><br>
+   Marks <input type="text" placeholder="Enter Marks" id="marks"><br><br>
+   <button onclick="addStudents()">Add Students</button><br><br>
+   <button onclick="showAll()">Show All</button><br><br>
+   <button onclick="showPassed()">Passed</button><br><br>
+   <button onclick="showFailed()">Failed</button><br><br>
+   <button onclick="showTopper()">Topper</button><br><br>
+   <button onclick="clearAll()">Clear All</button><br><br>
+   <button onclick="process()">Check Result</button>
+   <p id="output"></p>
+  </div>
+   
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+// let students = [];
+  function addStudents(){
+
+  let name = document.getElementById("name").value;
+  let age = document.getElementById("age").value;
+  let marksInput = document.getElementById("marks").value;
+  if(name === "" || age === "" || marksInput === ""){
+  document.getElementById("output").innerText = "Please fill all fields";
+  return;
+}
+  let marks = Number(marksInput);
+  students.push({
+  name: name,
+  age: age,
+  marks: marks
+});
+localStorage.setItem("students", JSON.stringify(students));
+document.getElementById("output").innerText =
+"Name: " + name + "\nAge: " + age + "\nMarks: " + marks;
+document.getElementById("name").value="";
+document.getElementById("age").value="";
+document.getElementById("marks").value="";
+}
+function showAll(){
+
+let text = "";
+for(let i = 0; i < students.length; i++){
+  text += students[i].name + " - " + students[i].age + " - " + students[i].marks + "<br>";
+  }
+ document.getElementById("output").innerHTML =
+"All Students:<br>" + text;
+}
+function showPassed(){
+
+   let passed = "";
+
+   for(let i = 0; i < students.length; i++){
+      if(students[i].marks >= 50){
+         passed += students[i].name + "<br>";
+      }
+   }
+
+   if(passed === ""){
+      passed = "No students passed";
+   }
+
+   document.getElementById("output").innerHTML =
+"Passed Students:<br>" + passed;
+}
+function showFailed(){
+   let failed = "";
+   for(let i = 0; i < students.length; i++){
+      if(students[i].marks < 50){
+         failed += students[i].name + "<br>";
+      }
+   }
+
+   if(failed === ""){
+      failed = "No students failed";
+   }
+
+   document.getElementById("output").innerHTML =
+"Failed Students:<br>" + failed;
+}
+function showTopper(){
+let topper = students[0];
+
+for(let i = 0; i < students.length; i++){
+  if(students[i].marks > topper.marks){
+    topper = students[i];
+  }
+}
+document.getElementById("output").innerText =
+"Topper: " + topper.name;
+}
+function clearAll(){
+  students = [];
+  document.getElementById("name").value="";
+  document.getElementById("age").value="";
+  document.getElementById("marks").value="";
+  document.getElementById("output").innerHTML="All data cleared";
+  localStorage.removeItem("students");
+}
+function process(){
+  
+  
+  let total = students.length;
+  if(students.length === 0){
+  document.getElementById("output").innerHTML = "No data available";
+  return;
+}
+
+  let passed = "";
+  let failed = "";
+
+  for(let i = 0; i < students.length; i++){
+    if(students[i].marks >= 50){
+      passed += students[i].name + "<br>";
+    } else {
+      failed += students[i].name + "<br>";
+    }
+  }
+
+  if(passed === "") passed = "None<br>";
+  if(failed === "") failed = "None<br>";
+
+  // Topper
+  let topper = students[0];
+
+  for(let i = 0; i < students.length; i++){
+    if(students[i].marks > topper.marks){
+      topper = students[i];
+    }
+  }
+
+  document.getElementById("output").innerHTML =
+    "<b>Total Students:</b> " + total + "<br><br>" +
+    "<b>Passed:</b><br>" + passed + "<br>" +
+    "<b>Failed:</b><br>" + failed + "<br>" +
+    "<b>Topper:</b> " + topper.name;
+}
+window.onload = function(){
+  showAll();
+}
+</script>
+   
+
+</body>
+</html>
